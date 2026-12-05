@@ -489,7 +489,7 @@ function legacyHash(src){let h=5381;for(const c of src)h=((h<<5)+h+c.charCodeAt(
 function passOk(stored,login,pass,h){return stored===h||stored===legacyHash(login+':'+pass)}
 function promoSig(P){return hmacHex('promo\n'+JSON.stringify(P))}
 /* админ: вход только по паролю, никаких особых логинов */
-const ADMIN_SALT='5676a7517f672f52',ADMIN_HASH='d8708364f05b1e7a74081db764ebb3b68a9411678782aa187a2b7521a19b5337';
+const ADMIN_SALT='b56681aab5fb67f0',ADMIN_HASH='e818b415f3c8265874fb868dc9f7ab04900343b5d332d918e2d62b3da6d5d83c';
 let adminOn=false,adminFails=0,adminLock=0,adminTaps=0,adminTapT=0;
 function adminHashOf(pw){let x=ADMIN_SALT+pw;for(let t=0;t<5000;t++)x=sha256hex(x+ADMIN_SALT);return x}
 function adminTap(){
