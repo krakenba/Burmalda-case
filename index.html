@@ -224,6 +224,21 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
 .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mbtns .big{margin:0}
 #reelOv .big{max-width:360px;margin-left:auto;margin-right:auto}
+.pins{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 8px}
+.pin{flex:0 0 84px;width:84px;height:84px;border-radius:16px;overflow:hidden;cursor:pointer}
+.pin .th{width:84px;height:84px;flex-basis:84px;border-radius:16px}
+.gcard.light .gname,.gcard.light .gcol{color:#111;text-shadow:none}
+.gcard.light .gname span{color:#222}
+.gcard.light .gbtns button{background:rgba(255,255,255,.78);color:#111}
+#p-profile .pname{display:block;width:fit-content;margin:12px auto 0;background:rgba(10,14,20,.78);color:#fff;padding:4px 14px;border-radius:14px;text-shadow:0 1px 3px rgba(0,0,0,.6);font-weight:700}
+#p-profile .pst{display:block;width:fit-content;margin:6px auto 0;background:rgba(10,14,20,.72);color:#fff;padding:2px 10px;border-radius:10px}
+#p-profile .info{background:rgba(10,14,20,.78);border-radius:16px;padding:10px 14px;margin:10px 12px}
+#p-profile .info .irow b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#p-profile .info .irow span{color:#cfd8e3}
+#p-profile .info .irow span a{color:#e6eef5}
+#p-profile .tabs{background:rgba(10,14,20,.7);border-radius:14px;margin:10px 12px;border:0}
+#p-profile .tab2{color:#e6eef5}
+#p-profile .tab2.on{background:#3390ec;color:#fff}
 </style>
 </head>
 <body>
@@ -252,7 +267,7 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
     <div class="top"><h1>Жундяй Кейсы</h1><div class="bal" id="bal"></div></div>
     <div class="cell pad promo"><div class="promoRow"><input id="promoIn" placeholder="Промокод" maxlength="20" autocomplete="off"><button class="big" style="width:auto;padding:12px 16px;margin:0" onclick="redeemPromo()">Активировать</button></div></div>
     <div class="cell pad"><button class="big alt" onclick="freeCoins()">🎁 Получить 100 монет (раз в минуту)</button><div style="height:8px"></div><button class="big alt" onclick="dailyBonus()">📅 Ежедневный бонус 🪙 1000</button></div>
-    <div class="sec-t">Жундяй</div>
+    <div class="sec-t">Коллекции</div>
     <div class="cases" id="grpCats"></div>
     <div class="sec-t">Юзернеймы</div>
     <div class="cases" id="grpUsers"></div>
@@ -280,12 +295,14 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
       <div class="irow"><b id="mainUser"></b><span id="alsoUser"></span></div>
       <div class="irow"><b id="uidEl"></b><span>ID</span></div>
     </div>
+    <div id="pinStrip"></div>
     <div class="tabs" id="tabsEl">
       <button class="tab2 on" onclick="setTab('all',this)">Подарки</button>
       <button class="tab2" onclick="setTab('cats',this)">Жундяи</button>
       <button class="tab2" onclick="setTab('users',this)">Юзернеймы</button>
       <button class="tab2" onclick="setTab('cols',this)">Коллекции</button>
       <button class="tab2" onclick="setTab('craft',this)">Крафт</button>
+      <button class="tab2" onclick="setTab('vault',this)">Хранилище</button>
     </div>
     <div class="grid3" id="grid"></div>
   </section>
@@ -332,7 +349,8 @@ const PHOTOS={"c0": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkG
 
 const RAR=[
   {n:'Редкий',c:'#4fc3f7'},{n:'Эпический',c:'#ab47bc'},
-  {n:'Мифический',c:'#ff3d6e'},{n:'Легендарный',c:'#ffb300'}
+  {n:'Мифический',c:'#ff3d6e'},{n:'Легендарный',c:'#ffb300'},
+  {n:'Бурмалда Мифик',c:'#ff7a00'},{n:'Бурмалда Лега',c:'#e6007a'}
 ];
 // usernames: 6 letters 1000, 5 letters 3000, 4 letters 8000, «Лена» 20000
 const VAL={cat:[80,250,1000,2500],user:[1000,3000,8000,20000]};
@@ -374,29 +392,44 @@ const seen=new Set();
   for(let i=0;i<60;i++){const w=genName(len,seen);ITEMS.push({key:'u:'+w,name:w,r,v:VAL.user[r],img:false,len})}
 });
 ITEMS.push({key:'u:Лена',name:'Лена',r:3,v:VAL.user[3],img:false,len:4,special:true});
+const BURM_LEGA=['burmalda','burmal','burmaldinsky','burmalka','burmaldy','burmaldo','burda','bur'];
+const BURM_MIF=['burdy','burmy','burm','burka','burzo','burdon','burmik'];
+BURM_LEGA.forEach(w=>ITEMS.push({key:'u:'+w,name:w,r:5,v:25000,img:false,bm:true}));
+BURM_MIF.forEach(w=>ITEMS.push({key:'u:'+w,name:w,r:4,v:12000,img:false,bm:true}));
 const ITEM={};ITEMS.forEach(i=>ITEM[i.key]=i);
 // collections: complete a whole collection to get a coin reward (once)
 const COLS=[
-  {id:'classic',name:'Классика',keys:Array.from({length:25},(_,i)=>'c'+i),reward:3000},
-  {id:'costumes',name:'Костюмы',keys:['c27','c28','c29','c30','c31','c32','c33'],reward:2000},
-  {id:'home',name:'Домашние',keys:['c25','c26','c34','c35'],reward:800}
+  {id:'classic',name:'Классика',keys:['c0','c7','c1','c4','c5','c6','c2','c3'],reward:3000},
+  {id:'lazy',name:'Лежебоки',keys:['c9','c10','c11','c13','c12','c14'],reward:2500},
+  {id:'dream',name:'Сон и шарм',keys:['c17','c18','c19','c20','c21','c22','c23','c24'],reward:2500},
+  {id:'costume',name:'Костюмы',keys:['c27','c28','c29','c30','c31','c32','c33'],reward:2000},
+  {id:'home',name:'Домашние',keys:['c8','c25','c26','c34','c35','c15','c16'],reward:1200}
 ];
 
 const G=pred=>ITEMS.filter(pred);
 const cRare=G(i=>i.img&&i.r===0), cEpic=G(i=>i.img&&i.r===1), cMyth=G(i=>i.img&&i.r===2), cLeg=G(i=>i.img&&i.r===3);
 const u6=G(i=>!i.img&&i.len===6), u5=G(i=>!i.img&&i.len===5), u4=G(i=>!i.img&&i.len===4&&!i.special), uLena=G(i=>i.special);
 
-// Each case has its own disjoint pool. Prices are set so the expected payout is about 70% of the price,
-// and even the worst item in a case sells for less than the case costs.
+// Collection cases: rarity levels come from the collection itself (weights 55/30/12/3 by level, normalised)
+const TIER_LBL=['Редкие жундяи (толщина 1–3)','Эпические жундяи (толщина 4–6)','Мифические жундяи (толщина 7–8)','Легендарные жундяи (толщина 9+)'];
+const TIER_W=[55,30,12,3];
+function colDrops(keys){
+  const parts=[0,1,2,3].map(r=>[r,ITEMS.filter(i=>i.img&&i.r===r&&keys.includes(i.key))]).filter(([r,p])=>p.length);
+  const tot=parts.reduce((x,[r])=>x+TIER_W[r],0);
+  return parts.map(([r,p])=>[Math.round(TIER_W[r]/tot*1000)/10,p,TIER_LBL[r]]);
+}
+const PR=[700,510,520,1370,460,2760,7540,4940];
+const PRB=19600;
+const COLTHEME=['#4fc3f7','#ab47bc','#ff3d6e','#ffb300','#8bd17c'];
 const CASES=[
-  {title:'Начало',price:240,cover:'c1',theme:'#4fc3f7',drops:[[70,cRare,'Редкие жундяи (толщина 1–3)'],[30,cEpic.slice(0,6),'Эпические жундяи (толщина 4–6)']]},
-  {title:'Про',price:1160,cover:'c15',theme:'#ab47bc',drops:[[65,cEpic.slice(6),'Эпические жундяи (толщина 4–6)'],[35,cMyth.slice(0,2),'Мифические жундяи (толщина 7–8)']]},
-  {title:'Хакер',price:4030,cover:'c29',theme:'#ff3d6e',drops:[[60,cMyth.slice(2),'Мифические жундяи (толщина 7–8)'],[40,cLeg,'Легендарные жундяи (толщина 9+)']]},
-  {title:'Начало',price:2100,cover:null,theme:'#4fc3f7',drops:[[60,u6,'Юзернеймы из 6 букв'],[40,u5.slice(0,30),'Юзернеймы из 5 букв']]},
-  {title:'Про',price:5600,cover:null,theme:'#ab47bc',drops:[[65,u5.slice(30),'Юзернеймы из 5 букв'],[35,u4.slice(0,30),'Юзернеймы из 4 букв']]},
-  {title:'Хакер',price:9800,cover:null,theme:'#ff3d6e',drops:[[97,u4.slice(30),'Юзернеймы из 4 букв'],[3,uLena,'Особый юзернейм «Лена»']]}
+  ...COLS.map((col,i)=>({name:'Коллекция: '+col.name,price:PR[i],cover:col.keys[col.keys.length-1],theme:COLTHEME[i],drops:colDrops(col.keys)})),
+  {name:'Юзернеймы: Начало',price:PR[5],cover:null,theme:'#4fc3f7',drops:[[60,u6,'Юзернеймы из 6 букв'],[30,u5,'Юзернеймы из 5 букв'],[10,u4,'Юзернеймы из 4 букв']]},
+  {name:'Юзернеймы: Про',price:PR[6],cover:null,theme:'#ab47bc',drops:[[40,u5,'Юзернеймы из 5 букв'],[57,u4,'Юзернеймы из 4 букв'],[3,uLena,'Особый юзернейм «Лена»']]},
+  {name:'Юзернеймы: Хакер',price:PR[7],cover:null,theme:'#ff3d6e',drops:[[85,u5,'Юзернеймы из 5 букв'],[12,u4,'Юзернеймы из 4 букв'],[3,uLena,'Особый юзернейм «Лена»']]}
 ];
-const CASE_TITLE=['Жундяй: Начало','Жундяй: Про','Жундяй: Хакер','Юзернеймы: Начало','Юзернеймы: Про','Юзернеймы: Хакер'];
+const BURM_MIF_POOL=ITEMS.filter(i=>i.bm&&i.r===4), BURM_LEGA_POOL=ITEMS.filter(i=>i.bm&&i.r===5);
+CASES.push({name:'Бурмалда',price:PRB,cover:null,theme:'#ff7a00',drops:[[62,BURM_MIF_POOL,'Бурмалда Мифик'],[30,BURM_LEGA_POOL,'Бурмалда Лега'],[8,uLena,'Особый юзернейм «Лена»']]});
+const CASE_TITLE=CASES.map(c=>c.name);
 
 
 /* ================= ЗАЩИТА ================= */
@@ -488,7 +521,7 @@ function migrateOld(){
   if(changed)saveAcc();
 }
 function saveChats(){localStorage.setItem('zh5_chats',JSON.stringify(CHATS))}
-function newData(){return{coins:1000,inv:{},fat:{},lastFree:0,avatar:'c7',main:null,last:null}}
+function newData(){return{coins:1000,inv:{},fat:{},lastFree:0,avatar:null,main:null,last:null,vault:{}}}
 function save(){if(curLogin){ACC[curLogin].d=S;saveAcc()}}
 
 async function hashPass(login,pass){return sha256hex(login+':'+pass)}
@@ -515,7 +548,8 @@ async function authGo(){
     if(ACC[login])return authErr('Этот юзернейм уже занят');
     ACC[login]={h,n:nick||login,d:newData()};saveAcc();
   }else{
-    if(!ACC[login]||!passOk(ACC[login].h,login,pass,h))return authErr('Неверный юзернейм или пароль');
+    if(!ACC[login])return authErr('Аккаунта @'+login+' нет в этом браузере. Загрузи файл аккаунта ниже или создай новый.');
+    if(!passOk(ACC[login].h,login,pass,h))return authErr('Неверный пароль для @'+login);
     if(TAMPER.has(login))return authErr('Данные аккаунта изменены вне игры. Загрузи файл-бэкап аккаунта (кнопка ниже).');
   }
   if(document.getElementById('aRemember').checked)localStorage.setItem('zh5_session',login);
@@ -527,7 +561,7 @@ function enter(login){
   if(TAMPER.has(login))return;
   curLogin=login;S=ACC[login].d;
   S.coins=S.coins??1000;S.inv=S.inv||{};S.fat=S.fat||{};S.lastFree=S.lastFree||0;
-  S.avatar=S.avatar||'c7';S.claimed=S.claimed||{};S.promoUsed=S.promoUsed||{};S.cp=S.cp||{};
+  S.avatar=S.avatar||null;S.vault=S.vault||{};S.claimed=S.claimed||{};S.promoUsed=S.promoUsed||{};S.cp=S.cp||{};
   Object.keys(S.inv).forEach(k=>{const n=S.inv[k];const arr=S.cp[k]||[];while(arr.length<n)arr.push(rollCopy());arr.length=n;arr.forEach(c=>{if(!c.n)c.n=100000+Math.floor(rnd()*900000)});S.cp[k]=arr});
   S.lastDaily=S.lastDaily||0;if(S.main===undefined)S.main=null;if(S.last===undefined)S.last=null;
   document.getElementById('auth').style.display='none';
@@ -549,7 +583,8 @@ function thumb(i,extra='',copy){
   if(i.img){const c=copy||firstCopy(i.key);return `<div class="th nft ${extra}" style="${bgCss(c)}"><img src="${PHOTOS[i.key]}" alt=""></div>`}
   return `<div class="th ${extra}" style="background:linear-gradient(135deg,${RAR[i.r].c}55,#213243)"><div class="ut">@${i.name}</div></div>`;
 }
-function avatarOf(login){const d=ACC[login]&&ACC[login].d;return PHOTOS[(d&&d.avatar)||'c7']}
+const AVPH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4a5c"/><stop offset="1" stop-color="#1b2633"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="40" r="17" fill="#8a9bb0"/><path d="M18 92c4-20 18-30 32-30s28 10 32 30z" fill="#8a9bb0"/></svg>');
+function avatarOf(login){const d=ACC[login]&&ACC[login].d;return (d&&d.avatar&&PHOTOS[d.avatar])?PHOTOS[d.avatar]:AVPH}
 const label=i=>i.img?i.name:'@'+i.name;
 // Backdrops (фон): rarer colour = higher price multiplier
 const BG={
@@ -583,6 +618,7 @@ function patUrl(sym,bg){
 }
 function mixHex(h,t,a){const p=q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16));const x=p(h),y=p(t);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*a).toString(16).padStart(2,'0')).join('')}
 function bgCss(c,ps){
+  if(!c||!BG[c.b])return 'background:#17212b';
   const b=BG[c.b]||BG.green;const sy=SYM[c.s]?c.s:'paw';const bk=BG[c.b]?c.b:'green';
   const lo=mixHex(b.c,'#ffffff',b.dark?.22:.35), hi=mixHex(b.c,'#000000',b.dark?.42:.28);
   return `${ps?'--ps:'+ps+';':''}background:${patUrl(sy,bk)},radial-gradient(circle at 50% 36%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),radial-gradient(circle at 50% 40%,${lo} 0%,${b.c} 52%,${hi} 100%);background-size:var(--ps,34%) auto,auto,auto`}
@@ -591,7 +627,7 @@ function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/
 function rollBg(){let r=rnd()*100,a=0;for(const k in BG){a+=BG[k].w;if(r<a)return k}return 'green'}
 function rollSym(){const ks=Object.keys(SYM);return ks[Math.floor(rnd()*ks.length)]}
 function rollCopy(){return{b:rollBg(),s:rollSym(),n:100000+Math.floor(rnd()*900000)}}
-function copyOf(k){const arr=(S&&S.cp&&S.cp[k])||[];return arr[arr.length-1]||{b:'green',s:'paw',n:0}}
+function copyOf(k){const arr=(S&&S.cp&&S.cp[k])||[];return arr[arr.length-1]||{b:'none',s:'paw',n:0}}
 function firstCopy(k){return copyOf(k)}
 function addCopy(d,k,c){d.cp=d.cp||{};(d.cp[k]=d.cp[k]||[]).push(c);d.inv[k]=(d.inv[k]||0)+1}
 function popCopy(d,k){
@@ -641,8 +677,8 @@ function caseRow(i){
   return `<div class="crow" onclick="showCase(${i})"><div class="cav" style="--t:${c.theme}">${cov}</div><div class="meta"><div class="nm">${CASE_TITLE[i]}</div><div class="sub">${n} предметов</div></div><div class="cpr">🪙 ${c.price}</div></div>`;
 }
 function renderCases(){
-  document.getElementById('grpCats').innerHTML=`<div class="cell">${[0,1,2].map(caseRow).join('')}</div>`;
-  document.getElementById('grpUsers').innerHTML=`<div class="cell">${[3,4,5].map(caseRow).join('')}</div>`;
+  document.getElementById('grpCats').innerHTML=`<div class="cell">${[0,1,2,3,4].map(caseRow).join('')}</div>`;
+  document.getElementById('grpUsers').innerHTML=`<div class="cell">${[5,6,7,8].map(caseRow).join('')}</div>`;
 }
 function showCase(i){
   const c=CASES[i];
@@ -790,7 +826,7 @@ function freeCoins(){
 }
 function afterLoss(k,c){
   if(S.avatar===k){
-    if(!S.inv[k]){S.avatar='c7';S.avCp=null}
+    if(!S.inv[k]){S.avatar=null;S.avCp=null}
     else if(S.avCp&&c&&S.avCp.n===c.n){S.avCp=copyOf(k)}
   }
   if(!S.inv[k]&&S.main===k)S.main=null;
@@ -932,9 +968,9 @@ function mainUsername(){
 function uid(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return String(h).padStart(10,'8').slice(-10)}
 function renderProfile(){
   if(!S)return;
-  const av=PHOTOS[S.avatar]?S.avatar:'c7';
-  document.getElementById('avImg').src=PHOTOS[av];
-  const ac=(S.avCp&&S.avatar===av)?S.avCp:firstCopy(av);
+  const av=(S.avatar&&PHOTOS[S.avatar])?S.avatar:null;
+  document.getElementById('avImg').src=av?PHOTOS[av]:AVPH;
+  const ac=av?((S.avCp&&S.avatar===av)?S.avCp:firstCopy(av)):null;
   document.getElementById('p-profile').style.cssText=`margin:-14px -14px 0;min-height:100vh;color:#fff;${bgCss(ac,'64px')};background-attachment:local`;
   document.getElementById('nameEl').textContent=ACC[curLogin].n;
   document.getElementById('balPill').textContent='Баланс: 🪙 '+S.coins+' ›';
@@ -950,6 +986,7 @@ function renderProfile(){
     const it=ITEM[S.last];
     lc.innerHTML=`<div class="last">${thumb(it)}<div><div class="lt">Последний выигрыш</div><div class="ln">${label(it)}</div></div></div>`;
   }else lc.innerHTML='';
+  renderPins();
   renderGrid();
 }
 let curTab='all';
@@ -962,6 +999,7 @@ function setTab(t,btn){
 function renderGrid(){
   renderCraftBar();
   if(curTab==='craft'){renderCraft();return}
+  if(curTab==='vault'){renderVault();return}
   if(curTab==='cols'){renderCollections();return}
   let keys=owned();
   if(curTab==='cats')keys=keys.filter(k=>ITEM[k].img);
@@ -972,6 +1010,35 @@ function renderGrid(){
     const i=ITEM[k];
     return `<div class="gt" onclick="itemMenu('${k}')">${thumb(i)}<div class="gn">${label(i)}</div><div class="gc">×${S.inv[k]} · 🪙 ${sellVal(k)}</div></div>`;
   }).join('');
+}
+function pinnedList(){const out=[];Object.keys(S.cp||{}).forEach(k=>(S.cp[k]||[]).forEach(c=>{if(c.pin)out.push({k,c})}));return out}
+function renderPins(){
+  const el=document.getElementById('pinStrip');if(!el)return;
+  const p=pinnedList();
+  el.innerHTML=p.length?`<div class="sec-t">Закреплённые</div><div class="pins">${p.map(({k,c})=>`<div class="pin" onclick="itemMenu('${k}',${(S.cp[k]||[]).findIndex(x=>x.n===c.n)})">${thumb(ITEM[k],'',c)}</div>`).join('')}</div>`:'';
+}
+function togglePin(k,n){
+  const c=(S.cp[k]||[]).find(x=>x.n===n);if(!c)return;
+  if(c.pin){delete c.pin;toast('Откреплён')}
+  else{if(pinnedList().length>=3)return toast('Можно закрепить до 3 подарков');c.pin=true;toast('Закреплён в профиле')}
+  save();renderProfile();itemMenu(k,(S.cp[k]||[]).findIndex(x=>x.n===n));
+}
+// storage: gifts sent here leave the profile, collections, craft and sale lists
+function toVault(k,n){
+  const c=takeCopy(k,n);if(!c)return;
+  delete c.pin;(S.vault[k]=S.vault[k]||[]).push(c);
+  save();closeSheet();renderProfile();toast('Отправлено в хранилище');
+}
+function fromVault(k,n){
+  const arr=S.vault[k]||[];const i=arr.findIndex(x=>x.n===n);if(i<0)return;
+  const c=arr.splice(i,1)[0];if(!arr.length)delete S.vault[k];
+  addCopy(S,k,c);save();renderProfile();toast('Возвращено в профиль');
+}
+function renderVault(){
+  const list=[];Object.keys(S.vault||{}).forEach(k=>(S.vault[k]||[]).forEach(c=>list.push({k,c})));
+  document.getElementById('grid').innerHTML=list.length
+    ?list.map(({k,c})=>`<div class="gt">${thumb(ITEM[k],'',c)}<div class="gn">${ITEM[k].name}</div><div class="gc">#${c.n}</div><button class="sm" style="margin-top:6px;width:100%" onclick="fromVault('${k}',${c.n})">Вернуть</button></div>`).join('')
+    :'<div class="empty">Хранилище пусто. Отправь подарок сюда из его карточки.</div>';
 }
 function renderCollections(){
   document.getElementById('grid').innerHTML=COLS.map(col=>{
@@ -1032,7 +1099,7 @@ function itemMenu(k,idx){
     ?`<div class="gnav"><button onclick="itemMenu('${k}',${idx-1})">‹</button><span>${idx+1} / ${arr.length}</span><button onclick="itemMenu('${k}',${idx+1})">›</button></div>`
     :'';
   openSheet(`
-    <div class="gcard" style="${bgCss(c)}">
+    <div class="gcard ${BG[c.b]&&!BG[c.b].dark?'light':''}" style="${bgCss(c)}">
       <div class="gimgw"><img src="${PHOTOS[k]}" alt=""></div>
       <div class="gname">${it.name} <span>#${c.n}</span></div>
       <div class="gcol">${col?col.name:'Жундяи'}</div>
@@ -1041,6 +1108,10 @@ function itemMenu(k,idx){
         <button onclick="giftPick('${k}',${c.n})"><i>🎁</i>Передать</button>
         <button onclick="setAvatar('${k}',${c.n})"><i>👑</i>Носить</button>
         <button onclick="sellItem('${k}',${c.n})"><i>🏷</i>Продать</button>
+      </div>
+      <div class="gbtns" style="margin-top:10px">
+        <button onclick="togglePin('${k}',${c.n})"><i>📌</i>${c.pin?'Открепить':'Закрепить'}</button>
+        <button onclick="toVault('${k}',${c.n})"><i>📦</i>В хранилище</button>
       </div>
       <button class="big ${inCraft?'alt':'gold'}" style="margin:12px 0 0" onclick="addToCraft('${k}',${c.n})">${inCraft?'✕ Убрать из крафта':'⚒ Добавить в крафт · '+craftSel.length+'/4'}</button>
     </div>
@@ -1136,7 +1207,6 @@ function doCraft(){
     res=pool[Math.floor(rnd()*pool.length)];copy=rollCopy();
   }
   sel.forEach(x=>takeCopy(x.k,x.n));
-  if(success)addCopy(S,res.key,copy);
   craftSel=[];save();renderGrid();
   runCraftAnim(sel,success,res,copy,chance);
 }
@@ -1190,7 +1260,7 @@ function runCraftAnim(sel,success,res,copy,chance){
       if(navigator.vibrate)navigator.vibrate(200);
     }
     const btn=document.createElement('button');btn.className='big gold';btn.style.marginTop='18px';btn.style.maxWidth='360px';btn.style.width='100%';
-    btn.textContent='Готово';btn.onclick=()=>{ov.remove();renderProfile();};
+    btn.textContent='Готово';btn.onclick=()=>{if(success){addCopy(S,res.key,copy);S.last=res.key;save()}ov.remove();renderProfile();};
     ov.appendChild(btn);
   },2800);
 }
@@ -1427,7 +1497,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=',
 })();
 
 window.__back=function(){const sh=document.getElementById('sheet');if(sh.classList.contains('on')){closeSheet();return true}const cv=document.getElementById('chatView');if(cv.style.display==='flex'){closeChat();return true}if(!document.getElementById('p-cases').classList.contains('on')&&curLogin){showPage('cases');return true}return false};
-Object.assign(window,{addToCraft,adminGive,adminGiveDo,adminGiveFill,adminGiveType,adminPromos,adminCheck,adminLoginSheet,adminSheet,adminTap,authGo,authTab,changeNick,chatGiftPick,claimCol,closeChat,closeSheet,colItem,craftClear,createPromo,dailyBonus,delPromo,doCraft,exportAcc,feed,freeCoins,giftFind,giftPick,giveTo,importFile,itemMenu,logout,openChat,openMulti,pickEdit,pickPhoto,pickUsername,redeemPromo,renderChats,saveNick,sellItem,sellMulti,sendText,setAvatar,setMain,setTab,settings,showCase,showPage,skipOpen,toggleCraft});
+Object.assign(window,{togglePin,toVault,fromVault,addToCraft,adminGive,adminGiveDo,adminGiveFill,adminGiveType,adminPromos,adminCheck,adminLoginSheet,adminSheet,adminTap,authGo,authTab,changeNick,chatGiftPick,claimCol,closeChat,closeSheet,colItem,craftClear,createPromo,dailyBonus,delPromo,doCraft,exportAcc,feed,freeCoins,giftFind,giftPick,giveTo,importFile,itemMenu,logout,openChat,openMulti,pickEdit,pickPhoto,pickUsername,redeemPromo,renderChats,saveNick,sellItem,sellMulti,sendText,setAvatar,setMain,setTab,settings,showCase,showPage,skipOpen,toggleCraft});
 })();
 </script>
 </body>
