@@ -1,0 +1,30 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble project
+        run: |
+          mkdir -p app/src/main/assets app/src/main/java/com/zhundyay/cases app/src/main/res/values
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p app/src/main/res/mipmap-$d; mv ic_$d.png app/src/main/res/mipmap-$d/ic_launcher.png; done
+          mv index.html app/src/main/assets/
+          mv MainActivity.java app/src/main/java/com/zhundyay/cases/
+          mv AndroidManifest.xml app/src/main/
+          mv styles.xml app/src/main/res/values/
+          mv app-build.gradle app/build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zhundyay-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
