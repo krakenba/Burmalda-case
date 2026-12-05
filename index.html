@@ -2,11 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Жундяй Кейсы</title>
 <style>
 :root{--bg:#0e1621;--card:#17212b;--acc:#3390ec;--txt:#e6eef5;--sub:#7f91a4;--line:#22303e;--gold:#ffd166;--red:#ff6b6b}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Roboto,sans-serif;min-height:100vh;padding-bottom:calc(64px + env(safe-area-inset-bottom));overflow-x:hidden}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -29,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,sy
 .cov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,var(--t,#3390ec) 0%,#0e1621 78%)}
 .cov img{width:100%;height:100%;object-fit:cover}
 .cov .at{font-size:72px;font-weight:800;color:#fff;opacity:.85;text-shadow:0 0 24px var(--t)}
-.info{position:relative;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.9) 55%)}
+.case .info{position:relative;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.9) 55%)}
 .t{font-weight:700;font-size:14px;line-height:1.2}
 .p{color:var(--gold);font-size:13px;margin-top:4px;font-weight:700}
 .cell{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:12px}
@@ -178,9 +179,17 @@ input{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12px
 .gbtns{display:flex;gap:8px;margin-top:16px}
 .gbtns button{flex:1;background:rgba(0,0,0,.38);color:#fff;border:0;border-radius:14px;padding:10px 4px;font-size:13px;cursor:pointer}
 .gbtns i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
-.th img,.gimgw img,.resth img,.tile img,.cgift img{
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 68%,transparent 100%);
-  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 68%,transparent 100%)}
+/* NFT-карточка: цветной фон + узор виден вокруг круглого медальона с жундяем */
+.th{--ps:34%}
+.gcard{--ps:78px}
+#p-profile{--ps:64px}
+.th.nft img,.gimgw img{width:68%;height:68%;object-fit:cover;border-radius:50%;
+  box-shadow:0 0 0 2px rgba(255,255,255,.38),0 6px 16px rgba(0,0,0,.38)}
+.th.nft{position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.gimgw{display:flex;align-items:center;justify-content:center;width:200px!important;height:200px!important;background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important}
+.gimgw img{width:76%;height:76%;box-shadow:0 0 0 3px rgba(255,255,255,.42),0 10px 28px rgba(0,0,0,.42)}
+select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12px;padding:12px;font-size:15px;margin-bottom:8px;outline:none}
+.sm{background:#213243;color:#fff;border:0;border-radius:10px;padding:8px 10px;cursor:pointer}
 .gt.sel{outline:2px solid var(--gold);outline-offset:-2px}
 /* craft overlay */
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
@@ -537,7 +546,7 @@ function logout(){
 
 /* ---------- helpers ---------- */
 function thumb(i,extra='',copy){
-  if(i.img){const c=copy||firstCopy(i.key);return `<div class="th ${extra}" style="${bgCss(c)}"><img src="${PHOTOS[i.key]}" alt=""></div>`}
+  if(i.img){const c=copy||firstCopy(i.key);return `<div class="th nft ${extra}" style="${bgCss(c)}"><img src="${PHOTOS[i.key]}" alt=""></div>`}
   return `<div class="th ${extra}" style="background:linear-gradient(135deg,${RAR[i.r].c}55,#213243)"><div class="ut">@${i.name}</div></div>`;
 }
 function avatarOf(login){const d=ACC[login]&&ACC[login].d;return PHOTOS[(d&&d.avatar)||'c7']}
@@ -568,11 +577,15 @@ const SYM={
   flower:{n:'Цветок',d:c=>`<g fill="${c}"><circle cx="30" cy="22" r="6"/><circle cx="38" cy="30" r="6"/><circle cx="30" cy="38" r="6"/><circle cx="22" cy="30" r="6"/></g>`}
 };
 function patUrl(sym,bg){
-  const col=BG[bg].dark?'rgba(255,255,255,.14)':'rgba(0,0,0,.13)';
+  const col=BG[bg].dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.17)';
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">${SYM[sym].d(col)}</svg>`;
-  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  return `url('data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/'/g,'%27')}')`;
 }
-function bgCss(c){const b=BG[c.b]||BG.green;return `background:${patUrl(c.s,c.b)}, linear-gradient(135deg, ${b.c}, ${b.c}); background-size:60px 60px, auto`}
+function mixHex(h,t,a){const p=q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16));const x=p(h),y=p(t);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*a).toString(16).padStart(2,'0')).join('')}
+function bgCss(c,ps){
+  const b=BG[c.b]||BG.green;const sy=SYM[c.s]?c.s:'paw';const bk=BG[c.b]?c.b:'green';
+  const lo=mixHex(b.c,'#ffffff',b.dark?.22:.35), hi=mixHex(b.c,'#000000',b.dark?.42:.28);
+  return `${ps?'--ps:'+ps+';':''}background:${patUrl(sy,bk)},radial-gradient(circle at 50% 36%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),radial-gradient(circle at 50% 40%,${lo} 0%,${b.c} 52%,${hi} 100%);background-size:var(--ps,34%) auto,auto,auto`}
 // fully random: browser cryptographic generator, not Math.random
 function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}
 function rollBg(){let r=rnd()*100,a=0;for(const k in BG){a+=BG[k].w;if(r<a)return k}return 'green'}
@@ -754,7 +767,7 @@ function showResult(it,copy){
   const c=copy||firstCopy(it.key);
   const fatLine=it.img?`<div class="sub">🐷 Толщина ${fat(it.key)} · ${fatTitle(fat(it.key))}</div>`:'';
   openSheet(`
-    <div class="resth th" style="--c:${RAR[it.r].c};width:150px;height:150px;margin:8px auto 10px;${it.img?bgCss(c):''}">${it.img?`<img src="${PHOTOS[it.key]}" alt="">`:`<div class="ut" style="font-size:16px">@${it.name}</div>`}</div>
+    <div class="resth th ${it.img?'nft':''}" style="--c:${RAR[it.r].c};width:150px;height:150px;margin:8px auto 10px;${it.img?bgCss(c):''}">${it.img?`<img src="${PHOTOS[it.key]}" alt="">`:`<div class="ut" style="font-size:16px">@${it.name}</div>`}</div>
     <div class="nm" style="font-size:18px">${label(it)}</div>
     <div class="rarity" style="color:${RAR[it.r].c}">${RAR[it.r].n}</div>
     ${fatLine}
@@ -922,7 +935,7 @@ function renderProfile(){
   const av=PHOTOS[S.avatar]?S.avatar:'c7';
   document.getElementById('avImg').src=PHOTOS[av];
   const ac=(S.avCp&&S.avatar===av)?S.avCp:firstCopy(av);
-  document.getElementById('p-profile').style.cssText=`margin:-14px -14px 0;min-height:100vh;color:#fff;${bgCss(ac).replace('background:','background:')}; background-size:60px 60px, auto; background-attachment:local`;
+  document.getElementById('p-profile').style.cssText=`margin:-14px -14px 0;min-height:100vh;color:#fff;${bgCss(ac,'64px')};background-attachment:local`;
   document.getElementById('nameEl').textContent=ACC[curLogin].n;
   document.getElementById('balPill').textContent='Баланс: 🪙 '+S.coins+' ›';
   document.getElementById('uidEl').textContent=uid(curLogin);
@@ -1161,7 +1174,7 @@ function runCraftAnim(sel,success,res,copy,chance){
   setTimeout(()=>{
     document.getElementById('cring').style.display='none';
     if(success){
-      st.innerHTML=`<div class="cres" style="height:100%;justify-content:center"><div class="resth th" style="--c:${RAR[res.r].c};width:190px;height:190px;margin:0 auto;${bgCss(copy)}"><img src="${PHOTOS[res.key]}" alt=""></div></div>`;
+      st.innerHTML=`<div class="cres" style="height:100%;justify-content:center"><div class="resth th nft" style="--c:${RAR[res.r].c};width:190px;height:190px;margin:0 auto;${bgCss(copy)}"><img src="${PHOTOS[res.key]}" alt=""></div></div>`;
       document.getElementById('cmsg').innerHTML=`<b style="color:${RAR[res.r].c}">Успешно!</b><br>${res.name} · ${RAR[res.r].n}`;
       const cols=['#ffd166','#ff6b6b','#4fc3f7','#8bd17c','#ab47bc','#ffffff'];
       for(let i=0;i<30;i++){
@@ -1225,7 +1238,8 @@ function settings(){
 }
 
 /* ---------- promo codes & admin ---------- */
-function isAdmin(){return adminOn&&!!curLogin}
+const ADMIN_LOGIN='orgg';
+function isAdmin(){return !!curLogin&&(curLogin===ADMIN_LOGIN||adminOn)}
 // promo codes are global (stored once per browser, like accounts)
 function loadPromos(){
   let o;try{o=JSON.parse(localStorage.getItem('zh_promos'))}catch(e){o=null}
@@ -1242,39 +1256,110 @@ function redeemPromo(){
   if(!p)return toast('Промокод не найден');
   if(S.promoUsed[code])return toast('Ты уже использовал этот промокод');
   if(p.max>0&&p.used>=p.max)return toast('Промокод закончился');
-  S.coins+=p.coins;S.promoUsed[code]=true;p.used++;
+  const got=[];
+  if(p.coins>0){S.coins+=p.coins;got.push('+'+p.coins+' 🪙')}
+  if(p.item&&ITEM[p.item]){addCopy(S,p.item,rollCopy());S.last=p.item;got.push(label(ITEM[p.item]))}
+  S.promoUsed[code]=true;p.used++;
   savePromos(P);save();updateBal();inp.value='';
-  toast(`+${p.coins} 🪙 по промокоду ${code}`);
+  if(document.getElementById('p-profile').classList.contains('on'))renderProfile();
+  toast(`Промокод ${code}: ${got.join(' и ')}`);
 }
 function adminSheet(){
   if(!isAdmin())return toast('Нет доступа');
-  const P=loadPromos();
-  const rows=Object.keys(P).sort().map(c=>{const p=P[c];return `<div class="row"><div class="meta"><div class="nm">${c}</div><div class="sub">+${p.coins} 🪙 · активаций ${p.used}${p.max?' из '+p.max:' (без лимита)'}</div></div><button class="sm" onclick="delPromo('${c}')">Удалить</button></div>`}).join('');
   openSheet(`<h3>🛠 Админка</h3>
-    <div class="l" style="margin-bottom:10px">Промокоды</div>
+    <div class="l" style="margin-bottom:12px">@${curLogin}</div>
+    <button class="big gold" onclick="adminPromos()">🎟 Промокоды</button>
+    <button class="big gold" onclick="adminGive()">🎁 Выдать жундяя / юзернейм</button>
+    <button class="big alt" onclick="settings()">Назад</button>`);
+}
+function itemOptions(){
+  const o=i=>`<option value="${i.key}">${i.img?i.name:'@'+i.name} · ${RAR[i.r].n}</option>`;
+  return `<optgroup label="Жундяи">${ITEMS.filter(i=>i.img).map(o).join('')}</optgroup><optgroup label="Юзернеймы">${ITEMS.filter(i=>!i.img).map(o).join('')}</optgroup>`;
+}
+function adminPromos(){
+  if(!isAdmin())return toast('Нет доступа');
+  const P=loadPromos();
+  const rows=Object.keys(P).sort().map(c=>{const p=P[c];const it=p.item&&ITEM[p.item]?' · '+label(ITEM[p.item]):'';return `<div class="row"><div class="meta"><div class="nm">${c}</div><div class="sub">${p.coins>0?'+'+p.coins+' 🪙':''}${it} · активаций ${p.used}${p.max?' из '+p.max:' (без лимита)'}</div></div><button class="sm" onclick="delPromo('${c}')">Удалить</button></div>`}).join('');
+  openSheet(`<h3>🎟 Промокоды</h3>
     <input id="pCode" placeholder="Код (латиница и цифры)" maxlength="20" autocomplete="off">
-    <input id="pCoins" type="number" inputmode="numeric" placeholder="Монеты, например 500">
+    <input id="pCoins" type="number" inputmode="numeric" placeholder="Монеты (можно 0, если выдаёшь предмет)">
+    <select id="pItem"><option value="">Без предмета</option>${itemOptions()}</select>
     <input id="pMax" type="number" inputmode="numeric" placeholder="Лимит активаций (0 = без лимита)">
     <button class="big gold" onclick="createPromo()">Создать промокод</button>
     <div class="cell lst" style="margin-top:6px">${rows||'<div class="empty2" style="padding:14px">Промокодов пока нет</div>'}</div>
-    <button class="big alt" onclick="settings()">Назад</button>`);
+    <button class="big alt" onclick="adminSheet()">Назад</button>`);
+}
+let gvType='cats';
+function adminGive(){
+  if(!isAdmin())return toast('Нет доступа');
+  gvType='cats';
+  const bgO=Object.keys(BG).map(k=>`<option value="${k}">${BG[k].n}</option>`).join('');
+  const syO=Object.keys(SYM).map(k=>`<option value="${k}">${SYM[k].n}</option>`).join('');
+  openSheet(`<h3>🎁 Выдать предмет</h3>
+    <input id="gvTo" placeholder="Кому: юзернейм (пусто = мне)" autocomplete="off" autocapitalize="off">
+    <div class="seg"><button id="gvC" class="on" onclick="adminGiveType('cats')">Жундяи</button><button id="gvU" onclick="adminGiveType('users')">Юзернеймы</button></div>
+    <input id="gvQ" placeholder="Поиск по названию" oninput="adminGiveFill()" autocomplete="off">
+    <select id="gvItem" size="6"></select>
+    <div id="gvCat"><select id="gvBg"><option value="">Фон: случайный</option>${bgO}</select>
+    <select id="gvSym"><option value="">Узор: случайный</option>${syO}</select></div>
+    <input id="gvN" type="number" inputmode="numeric" value="1" placeholder="Сколько штук">
+    <button class="big gold" onclick="adminGiveDo()">Выдать</button>
+    <button class="big alt" onclick="adminSheet()">Назад</button>`);
+  adminGiveFill();
+}
+function adminGiveType(t){
+  gvType=t;
+  document.getElementById('gvC').classList.toggle('on',t==='cats');
+  document.getElementById('gvU').classList.toggle('on',t==='users');
+  document.getElementById('gvCat').style.display=t==='cats'?'block':'none';
+  adminGiveFill();
+}
+function adminGiveFill(){
+  const q=document.getElementById('gvQ').value.trim().replace(/^@/,'').toLowerCase();
+  const list=ITEMS.filter(i=>(gvType==='cats')===!!i.img&&(!q||i.name.toLowerCase().includes(q)));
+  const sel=document.getElementById('gvItem');
+  sel.innerHTML=list.map(i=>`<option value="${i.key}">${i.img?i.name:'@'+i.name} · ${RAR[i.r].n}</option>`).join('');
+  if(list.length)sel.selectedIndex=0;
+}
+function adminGiveDo(){
+  if(!isAdmin())return toast('Нет доступа');
+  const to=(document.getElementById('gvTo').value.trim().replace(/^@/,'').toLowerCase())||curLogin;
+  if(!ACC[to])return toast('Аккаунт @'+to+' не найден на этом устройстве');
+  if(TAMPER.has(to))return toast('Аккаунт повреждён, выдать нельзя');
+  const key=document.getElementById('gvItem').value;
+  if(!key||!ITEM[key])return toast('Выбери предмет');
+  const n=Math.floor(Number(document.getElementById('gvN').value||1));
+  if(!(n>=1&&n<=50))return toast('Количество: от 1 до 50');
+  const bg=document.getElementById('gvBg').value, sy=document.getElementById('gvSym').value;
+  const d=(to===curLogin)?S:ACC[to].d;
+  for(let i=0;i<n;i++){
+    const c=rollCopy();
+    if(ITEM[key].img){if(bg)c.b=bg;if(sy)c.s=sy}
+    addCopy(d,key,c);
+  }
+  if(to===curLogin){S.last=key;save()}else saveAcc();
+  renderProfile();renderChats();
+  toast(`Выдано: ${label(ITEM[key])} ×${n} → @${to}`);
 }
 function createPromo(){
   if(!isAdmin())return toast('Нет доступа');
   const code=document.getElementById('pCode').value.trim().toUpperCase();
-  const coins=Math.floor(Number(document.getElementById('pCoins').value));
+  const coins=Math.floor(Number(document.getElementById('pCoins').value||0));
   const max=Math.floor(Number(document.getElementById('pMax').value||0));
+  const item=document.getElementById('pItem').value;
   if(!/^[A-Z0-9_]{3,20}$/.test(code))return toast('Код: 3–20 латинских букв и цифр');
-  if(!(coins>=1&&coins<=1000000))return toast('Монеты: от 1 до 1 000 000');
+  if(item&&!ITEM[item])return toast('Предмет не найден');
+  if(!(coins>=0&&coins<=1000000))return toast('Монеты: от 0 до 1 000 000');
+  if(!item&&coins<1)return toast('Укажи монеты или выбери предмет');
   if(!(max>=0))return toast('Лимит не может быть отрицательным');
   const P=loadPromos();
   if(P[code])return toast('Такой код уже есть');
-  P[code]={coins,max,used:0,created:Date.now()};savePromos(P);
-  toast(`Промокод ${code} создан`);adminSheet();
+  P[code]={coins,max,used:0,item:item||null,created:Date.now()};savePromos(P);
+  toast(`Промокод ${code} создан`);adminPromos();
 }
 function delPromo(c){
   if(!isAdmin())return;
-  const P=loadPromos();delete P[c];savePromos(P);adminSheet();
+  const P=loadPromos();delete P[c];savePromos(P);adminPromos();
 }
 
 /* ---------- account files ---------- */
@@ -1327,6 +1412,12 @@ window.addEventListener('storage',e=>{
   if(e.key==='zh5_accounts'){const f=loadAcc();if(TAMPER.has(curLogin)){logout();authErr('Данные аккаунта изменены вне игры');return}if(f[curLogin]){f[curLogin].d=S;ACC=f}renderProfile();renderChats()}
 });
 
+/* запрет зума/масштабирования (пинч, ctrl+колесо, жесты Safari) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
+
 /* ---------- boot ---------- */
 (function boot(){
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -1336,7 +1427,7 @@ window.addEventListener('storage',e=>{
 })();
 
 window.__back=function(){const sh=document.getElementById('sheet');if(sh.classList.contains('on')){closeSheet();return true}const cv=document.getElementById('chatView');if(cv.style.display==='flex'){closeChat();return true}if(!document.getElementById('p-cases').classList.contains('on')&&curLogin){showPage('cases');return true}return false};
-Object.assign(window,{addToCraft,adminCheck,adminLoginSheet,adminSheet,adminTap,authGo,authTab,changeNick,chatGiftPick,claimCol,closeChat,closeSheet,colItem,craftClear,createPromo,dailyBonus,delPromo,doCraft,exportAcc,feed,freeCoins,giftFind,giftPick,giveTo,importFile,itemMenu,logout,openChat,openMulti,pickEdit,pickPhoto,pickUsername,redeemPromo,renderChats,saveNick,sellItem,sellMulti,sendText,setAvatar,setMain,setTab,settings,showCase,showPage,skipOpen,toggleCraft});
+Object.assign(window,{addToCraft,adminGive,adminGiveDo,adminGiveFill,adminGiveType,adminPromos,adminCheck,adminLoginSheet,adminSheet,adminTap,authGo,authTab,changeNick,chatGiftPick,claimCol,closeChat,closeSheet,colItem,craftClear,createPromo,dailyBonus,delPromo,doCraft,exportAcc,feed,freeCoins,giftFind,giftPick,giveTo,importFile,itemMenu,logout,openChat,openMulti,pickEdit,pickPhoto,pickUsername,redeemPromo,renderChats,saveNick,sellItem,sellMulti,sendText,setAvatar,setMain,setTab,settings,showCase,showPage,skipOpen,toggleCraft});
 })();
 </script>
 </body>
