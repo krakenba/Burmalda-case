@@ -239,6 +239,12 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
 #p-profile .tabs{background:rgba(10,14,20,.7);border-radius:14px;margin:10px 12px;border:0}
 #p-profile .tab2{color:#e6eef5}
 #p-profile .tab2.on{background:#3390ec;color:#fff}
+.pins{display:flex;justify-content:center;gap:10px;padding:10px 12px 4px;overflow:visible}
+.pc{width:58px;height:58px;border-radius:50%;overflow:hidden;cursor:pointer;flex:0 0 58px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pcu{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.9);color:#fff;font-size:10px;font-weight:700;word-break:break-all;text-align:center;padding:2px}
+.vb{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.vb .sm{width:100%}
 </style>
 </head>
 <body>
@@ -266,7 +272,7 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
   <section class="page on" id="p-cases">
     <div class="top"><h1>Жундяй Кейсы</h1><div class="bal" id="bal"></div></div>
     <div class="cell pad promo"><div class="promoRow"><input id="promoIn" placeholder="Промокод" maxlength="20" autocomplete="off"><button class="big" style="width:auto;padding:12px 16px;margin:0" onclick="redeemPromo()">Активировать</button></div></div>
-    <div class="cell pad"><button class="big alt" onclick="freeCoins()">🎁 Получить 100 монет (раз в минуту)</button><div style="height:8px"></div><button class="big alt" onclick="dailyBonus()">📅 Ежедневный бонус 🪙 1000</button></div>
+    <div class="cell pad"><button class="big alt" onclick="freeCoins()">🎁 Получить $5 (раз в минуту)</button><div style="height:8px"></div><button class="big alt" onclick="dailyBonus()">📅 Ежедневный бонус $20</button></div>
     <div class="sec-t">Коллекции</div>
     <div class="cases" id="grpCats"></div>
     <div class="sec-t">Юзернеймы</div>
@@ -282,6 +288,7 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
   <section class="page" id="p-profile">
     <div class="tgtop"><span onclick="settings()">←</span><span onclick="settings()">⋮</span></div>
     <div class="pav"><img id="avImg" alt=""></div>
+    <div id="pinStrip"></div>
     <div class="pname" id="nameEl"></div>
     <div class="pst">🛡 в сети</div>
     <div class="acts">
@@ -295,7 +302,6 @@ select{width:100%;background:#213243;color:var(--txt);border:0;border-radius:12p
       <div class="irow"><b id="mainUser"></b><span id="alsoUser"></span></div>
       <div class="irow"><b id="uidEl"></b><span>ID</span></div>
     </div>
-    <div id="pinStrip"></div>
     <div class="tabs" id="tabsEl">
       <button class="tab2 on" onclick="setTab('all',this)">Подарки</button>
       <button class="tab2" onclick="setTab('cats',this)">Жундяи</button>
@@ -399,11 +405,11 @@ BURM_MIF.forEach(w=>ITEMS.push({key:'u:'+w,name:w,r:4,v:12000,img:false,bm:true}
 const ITEM={};ITEMS.forEach(i=>ITEM[i.key]=i);
 // collections: complete a whole collection to get a coin reward (once)
 const COLS=[
-  {id:'classic',name:'Классика',keys:['c0','c7','c1','c4','c5','c6','c2','c3'],reward:3000},
-  {id:'lazy',name:'Лежебоки',keys:['c9','c10','c11','c13','c12','c14'],reward:2500},
-  {id:'dream',name:'Сон и шарм',keys:['c17','c18','c19','c20','c21','c22','c23','c24'],reward:2500},
-  {id:'costume',name:'Костюмы',keys:['c27','c28','c29','c30','c31','c32','c33'],reward:2000},
-  {id:'home',name:'Домашние',keys:['c8','c25','c26','c34','c35','c15','c16'],reward:1200}
+  {id:'classic',name:'Классика',keys:['c0','c7','c1','c4','c5','c6','c2','c3'],reward:300},
+  {id:'lazy',name:'Лежебоки',keys:['c9','c10','c11','c13','c12','c14'],reward:250},
+  {id:'dream',name:'Сон и шарм',keys:['c17','c18','c19','c20','c21','c22','c23','c24'],reward:250},
+  {id:'costume',name:'Костюмы',keys:['c27','c28','c29','c30','c31','c32','c33'],reward:200},
+  {id:'home',name:'Домашние',keys:['c8','c25','c26','c34','c35','c15','c16'],reward:120}
 ];
 
 const G=pred=>ITEMS.filter(pred);
@@ -418,8 +424,8 @@ function colDrops(keys){
   const tot=parts.reduce((x,[r])=>x+TIER_W[r],0);
   return parts.map(([r,p])=>[Math.round(TIER_W[r]/tot*1000)/10,p,TIER_LBL[r]]);
 }
-const PR=[700,510,520,1370,460,2760,7540,4940];
-const PRB=19600;
+const PR=[112,81,83,225,73,138,379,245];
+const PRB=980;
 const COLTHEME=['#4fc3f7','#ab47bc','#ff3d6e','#ffb300','#8bd17c'];
 const CASES=[
   ...COLS.map((col,i)=>({name:'Коллекция: '+col.name,price:PR[i],cover:col.keys[col.keys.length-1],theme:COLTHEME[i],drops:colDrops(col.keys)})),
@@ -521,7 +527,7 @@ function migrateOld(){
   if(changed)saveAcc();
 }
 function saveChats(){localStorage.setItem('zh5_chats',JSON.stringify(CHATS))}
-function newData(){return{coins:1000,inv:{},fat:{},lastFree:0,avatar:null,main:null,last:null,vault:{}}}
+function newData(){return{coins:100,inv:{},fat:{},lastFree:0,avatar:null,main:null,last:null,vault:{}}}
 function save(){if(curLogin){ACC[curLogin].d=S;saveAcc()}}
 
 async function hashPass(login,pass){return sha256hex(login+':'+pass)}
@@ -560,8 +566,8 @@ async function authGo(){
 function enter(login){
   if(TAMPER.has(login))return;
   curLogin=login;S=ACC[login].d;
-  S.coins=S.coins??1000;S.inv=S.inv||{};S.fat=S.fat||{};S.lastFree=S.lastFree||0;
-  S.avatar=S.avatar||null;S.vault=S.vault||{};S.claimed=S.claimed||{};S.promoUsed=S.promoUsed||{};S.cp=S.cp||{};
+  S.coins=S.coins??100;S.inv=S.inv||{};S.fat=S.fat||{};S.lastFree=S.lastFree||0;
+  S.avatar=S.avatar||null;S.vault=S.vault||{};S.seen=S.seen||{};Object.keys(S.inv).forEach(k=>S.seen[k]=true);Object.keys(S.vault).forEach(k=>S.seen[k]=true);S.claimed=S.claimed||{};S.promoUsed=S.promoUsed||{};S.cp=S.cp||{};
   Object.keys(S.inv).forEach(k=>{const n=S.inv[k];const arr=S.cp[k]||[];while(arr.length<n)arr.push(rollCopy());arr.length=n;arr.forEach(c=>{if(!c.n)c.n=100000+Math.floor(rnd()*900000)});S.cp[k]=arr});
   S.lastDaily=S.lastDaily||0;if(S.main===undefined)S.main=null;if(S.last===undefined)S.last=null;
   document.getElementById('auth').style.display='none';
@@ -592,13 +598,13 @@ const BG={
   blue:{n:'Синий',c:'#2f63c9',m:1.0,w:14,dark:true},
   sky:{n:'Голубой',c:'#5fb8e8',m:1.0,w:10,dark:false},
   orange:{n:'Оранжевый',c:'#f08a3c',m:1.0,w:8,dark:false},
-  pink:{n:'Розовый',c:'#e77aa8',m:1.05,w:8,dark:false},
-  purple:{n:'Фиолетовый',c:'#7b4fd8',m:1.05,w:8,dark:true},
-  maroon:{n:'Бордовый',c:'#7a2435',m:1.15,w:10,dark:true},
-  grey:{n:'Серый',c:'#6e727b',m:1.1,w:10,dark:true},
-  white:{n:'Белый',c:'#eceef2',m:1.25,w:8,dark:false},
-  gold:{n:'Золотой',c:'#d4a544',m:1.4,w:2,dark:false},
-  black:{n:'Чёрный',c:'#15161b',m:1.6,w:4,dark:true}
+  pink:{n:'Розовый',c:'#e77aa8',m:1.2,w:8,dark:false},
+  purple:{n:'Фиолетовый',c:'#7b4fd8',m:1.5,w:8,dark:true},
+  maroon:{n:'Бордовый',c:'#7a2435',m:1.8,w:10,dark:true},
+  grey:{n:'Серый',c:'#6e727b',m:2.0,w:10,dark:true},
+  white:{n:'Белый',c:'#eceef2',m:3.0,w:8,dark:false},
+  gold:{n:'Золотой',c:'#d4a544',m:5.0,w:2,dark:false},
+  black:{n:'Чёрный',c:'#15161b',m:8.0,w:4,dark:true}
 };
 // Patterns (узор): small symbols repeated over the backdrop
 const SYM={
@@ -629,7 +635,7 @@ function rollSym(){const ks=Object.keys(SYM);return ks[Math.floor(rnd()*ks.lengt
 function rollCopy(){return{b:rollBg(),s:rollSym(),n:100000+Math.floor(rnd()*900000)}}
 function copyOf(k){const arr=(S&&S.cp&&S.cp[k])||[];return arr[arr.length-1]||{b:'none',s:'paw',n:0}}
 function firstCopy(k){return copyOf(k)}
-function addCopy(d,k,c){d.cp=d.cp||{};(d.cp[k]=d.cp[k]||[]).push(c);d.inv[k]=(d.inv[k]||0)+1}
+function addCopy(d,k,c){d.cp=d.cp||{};(d.cp[k]=d.cp[k]||[]).push(c);d.inv[k]=(d.inv[k]||0)+1;d.seen=d.seen||{};d.seen[k]=true}
 function popCopy(d,k){
   const arr=(d.cp&&d.cp[k])||[];
   const c=arr.pop()||{b:'green',s:'paw'};
@@ -644,10 +650,16 @@ function effWeights(drops){
 }
 function fat(k){const it=ITEM[k];return it&&it.img?(S.fat[k]??it.fat):0}
 function fatTitle(f){return f<=3?'Худышка':f<=6?'Пухляш':f<=9?'Толстяк':f<=12?'Бегемот':'Легенда жира'}
-function sellVal(k,copy){const it=ITEM[k];if(!it.img)return it.v;const c=copy||firstCopy(k);return Math.round(it.v*(1+fat(k)/10)*BG[c.b].m)}
-function feedCost(k){return 50*fat(k)}
+const RATE=5;
+const ECON=0.1; // whole economy scale: makes cases and gifts cost a few dollars
+function usd(n){return '$'+(n/RATE).toFixed(2)}
+function fmtC(n){return usd(n)}
+// fixed floor price per item; small drift (about ±3%) that changes every 6 hours
+function drift(k){const w=Math.floor(Date.now()/(6*3600000));let h=0;const t=k+'|'+w;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return 1+((h%2001)-1000)/1000*0.03}
+function sellVal(k,copy){const it=ITEM[k];let base=it.v;if(it.img){const c=copy||firstCopy(k);base=it.v*(1+fat(k)/10)*(BG[c.b]?BG[c.b].m:1)}return Math.max(1,Math.round(base*ECON*(it.img?1:0.5)*drift(k)))}
+function feedCost(k){return Math.round(50*ECON*fat(k))}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2000)}
-function updateBal(){document.getElementById('bal').textContent='🪙 '+S.coins}
+function updateBal(){document.getElementById('bal').textContent=fmtC(S.coins)}
 function removeOne(key){S.inv[key]--;if(S.inv[key]<=0)delete S.inv[key]}
 function ownedOf(d){return Object.keys(d.inv).filter(k=>d.inv[k]>0)}
 function owned(){return ownedOf(S)}
@@ -668,13 +680,13 @@ function closeSheet(){document.getElementById('sheet').classList.remove('on')}
 /* ---------- cases ---------- */
 function caseCard(c,i){
   const cov=c.cover?`<img src="${PHOTOS[c.cover]}" alt="">`:`<div class="at">@</div>`;
-  return `<div class="case" style="--t:${c.theme}" onclick="showCase(${i})"><div class="cov">${cov}</div><div class="info"><div class="t">${CASE_TITLE[i]}</div><div class="p">🪙 ${c.price}</div></div></div>`;
+  return `<div class="case" style="--t:${c.theme}" onclick="showCase(${i})"><div class="cov">${cov}</div><div class="info"><div class="t">${CASE_TITLE[i]}</div><div class="p">${fmtC(c.price)}</div></div></div>`;
 }
 function caseRow(i){
   const c=CASES[i];
   const cov=c.cover?`<img src="${PHOTOS[c.cover]}" alt="">`:`<span class="atg">@</span>`;
   const n=c.drops.reduce((s,d)=>s+d[1].length,0);
-  return `<div class="crow" onclick="showCase(${i})"><div class="cav" style="--t:${c.theme}">${cov}</div><div class="meta"><div class="nm">${CASE_TITLE[i]}</div><div class="sub">${n} предметов</div></div><div class="cpr">🪙 ${c.price}</div></div>`;
+  return `<div class="crow" onclick="showCase(${i})"><div class="cav" style="--t:${c.theme}">${cov}</div><div class="meta"><div class="nm">${CASE_TITLE[i]}</div><div class="sub">${n} предметов</div></div><div class="cpr">${fmtC(c.price)}</div></div>`;
 }
 function renderCases(){
   document.getElementById('grpCats').innerHTML=`<div class="cell">${[0,1,2,3,4].map(caseRow).join('')}</div>`;
@@ -687,7 +699,7 @@ function showCase(i){
     const list=pool.length>8?pool.slice(0,6).map(label).join(', ')+' и ещё '+(pool.length-6):pool.map(label).join(', ');
     return `<div class="g" style="color:${RAR[pool[0].r].c}">${ws[j].toFixed(1)}% · ${lbl} (${pool.length})</div><div class="l">${list}</div>`;
   }).join('');
-  openSheet(`<h3>${CASE_TITLE[i]}</h3><div class="l">У каждого кейса свой набор предметов</div><div class="odds">${odds}</div><div class="mbtns">${[1,2,4,6].map(n=>`<button class="big ${n===1?'':'alt'}" onclick="openMulti(${i},${n})">×${n} · 🪙 ${c.price*n}</button>`).join('')}</div><button class="big alt" onclick="closeSheet()">Назад</button>`);
+  openSheet(`<h3>${CASE_TITLE[i]}</h3><div class="l">У каждого кейса свой набор предметов</div><div class="odds">${odds}</div><div class="mbtns">${[1,2,4,6].map(n=>`<button class="big ${n===1?'':'alt'}" onclick="openMulti(${i},${n})">×${n} · ${fmtC(c.price*n)}</button>`).join('')}</div><button class="big alt" onclick="closeSheet()">Назад</button>`);
 }
 function pickFrom(drops){
   const ws=effWeights(drops);
@@ -734,7 +746,7 @@ function reelOne(caseItems,res,copy,dur,cb){
   const tiles=[];
   for(let k=0;k<N;k++)tiles.push(k===WIN?res:caseItems[Math.floor(rnd()*caseItems.length)]);
   const strip=document.getElementById('strip');
-  strip.innerHTML=tiles.map((t,idx)=>`<div class="tile" style="--c:${RAR[t.r].c}">${thumb(t,'',idx===WIN?copy:undefined)}<small>${label(t)}</small></div>`).join('');
+  strip.innerHTML=tiles.map((t,idx)=>`<div class="tile" style="--c:${RAR[t.r].c}">${thumb(t,'',idx===WIN?copy:rollCopy())}<small>${label(t)}</small></div>`).join('');
   strip.style.transform=`translateX(${-HALF}px)`;
   document.getElementById('reelOv').style.display='flex';
   const end=WIN*TILE+HALF+(rnd()*44-22);
@@ -748,7 +760,7 @@ function openMulti(i,N){
   if(busyOpen)return;
   const c=CASES[i];
   const cost=c.price*N;
-  if(S.coins<cost)return toast('Не хватает монет 🪙');
+  if(S.coins<cost)return toast('Недостаточно средств');
   S.coins-=cost;save();updateBal();closeSheet();
   busyOpen=true;skipReq=false;
   const results=[];
@@ -780,11 +792,11 @@ function openCase(i){openMulti(i,1)}
 function showMulti(results,cost){
   const total=results.reduce((s,r)=>s+sellVal(r.res.key,r.copy),0);
   lastMulti=results.map(r=>({k:r.res.key,n:r.copy.n}));
-  const rows=results.map(({res,copy})=>`<div class="row">${thumb(res,'',copy)}<div class="meta"><div class="nm">${label(res)} <span class="sub">#${copy.n}</span></div><div class="sub" style="color:${RAR[res.r].c}">${RAR[res.r].n} · 🪙 ${sellVal(res.key,copy)}</div></div></div>`).join('');
+  const rows=results.map(({res,copy})=>`<div class="row">${thumb(res,'',copy)}<div class="meta"><div class="nm">${label(res)} <span class="sub">#${copy.n}</span></div><div class="sub" style="color:${RAR[res.r].c}">${RAR[res.r].n} · ${fmtC(sellVal(res.key,copy))}</div></div></div>`).join('');
   openSheet(`<h3>Результаты ×${results.length}</h3>
-    <div class="l">Потрачено 🪙 ${cost} · стоимость выигрыша 🪙 ${total}</div>
+    <div class="l">Потрачено ${fmtC(cost)} · стоимость выигрыша ${fmtC(total)}</div>
     <div class="cell lst" style="margin:10px 0;max-height:300px;overflow:auto">${rows}</div>
-    <button class="big gold" onclick="sellMulti()">Продать всё за 🪙 ${total}</button>
+    <button class="big gold" onclick="sellMulti()">Продать всё за ${fmtC(total)}</button>
     <button class="big alt" onclick="closeSheet()">Оставить всё</button>`);
 }
 function sellMulti(){
@@ -793,7 +805,7 @@ function sellMulti(){
   lastMulti.forEach(({k,n})=>{if(copyExists(k,n)){const c=takeCopy(k,n);got+=sellVal(k,c)}});
   lastMulti=null;
   S.coins+=got;save();updateBal();closeSheet();renderProfile();
-  toast(`Продано за ${got} 🪙`);
+  toast(`Продано за ${usd(got)}`);
 }
 
 function traitsHtml(k,c){
@@ -808,8 +820,8 @@ function showResult(it,copy){
     <div class="rarity" style="color:${RAR[it.r].c}">${RAR[it.r].n}</div>
     ${fatLine}
     ${it.img?traitsHtml(it.key,c):''}
-    <div class="price">Цена продажи: 🪙 ${sellVal(it.key,c)}</div>
-    <button class="big gold" onclick="sellItem('${it.key}')">Продать за 🪙 ${sellVal(it.key,c)}</button>
+    <div class="price">Цена продажи: ${fmtC(sellVal(it.key,c))}</div>
+    <button class="big gold" onclick="sellItem('${it.key}')">Продать за ${fmtC(sellVal(it.key,c))}</button>
     <button class="big alt" onclick="closeSheet()">Оставить в коллекции</button>`);
 }
 
@@ -817,17 +829,18 @@ function showResult(it,copy){
 function dailyBonus(){
   const left=86400000-(Date.now()-S.lastDaily);
   if(left>0){const h=Math.ceil(left/3600000);return toast('Бонус уже получен, приходи через '+h+' ч.')}
-  S.coins+=1000;S.lastDaily=Date.now();save();updateBal();toast('+1000 🪙 за ежедневный бонус');
+  S.coins+=100;S.lastDaily=Date.now();save();updateBal();toast('+$20 за ежедневный бонус');
 }
 function freeCoins(){
   const left=60000-(Date.now()-S.lastFree);
   if(left>0)return toast('Подожди '+Math.ceil(left/1000)+' сек.');
-  S.coins+=100;S.lastFree=Date.now();save();updateBal();toast('+100 🪙');
+  S.coins+=25;S.lastFree=Date.now();save();updateBal();toast('+$5');
 }
 function afterLoss(k,c){
   if(S.avatar===k){
-    if(!S.inv[k]){S.avatar=null;S.avCp=null}
-    else if(S.avCp&&c&&S.avCp.n===c.n){S.avCp=copyOf(k)}
+    const wornInVault=!!(S.avCp&&inVault(k,S.avCp.n));
+    if(!S.inv[k]&&!wornInVault){S.avatar=null;S.avCp=null}
+    else if(S.avCp&&c&&S.avCp.n===c.n&&!wornInVault&&S.inv[k]){S.avCp=copyOf(k)}
   }
   if(!S.inv[k]&&S.main===k)S.main=null;
 }
@@ -836,13 +849,13 @@ function sellItem(key,n){
   const c=(n!=null&&copyExists(key,n))?takeCopy(key,n):popCopy(S,key);const v=sellVal(key,c);
   afterLoss(key,c);
   S.coins+=v;save();updateBal();closeSheet();renderProfile();
-  toast(`Продано за ${v} 🪙`);
+  toast(`Продано за ${usd(v)}`);
 }
 function feed(key){
   const f=fat(key);
   if(f>=20)return toast('Максимальная толщина');
   const c=feedCost(key);
-  if(S.coins<c)return toast('Не хватает монет 🪙');
+  if(S.coins<c)return toast('Недостаточно средств');
   S.coins-=c;S.fat[key]=f+1;save();updateBal();closeSheet();renderProfile();
   toast(`Поправился! Толщина ${f+1}`);
 }
@@ -973,7 +986,7 @@ function renderProfile(){
   const ac=av?((S.avCp&&S.avatar===av)?S.avCp:firstCopy(av)):null;
   document.getElementById('p-profile').style.cssText=`margin:-14px -14px 0;min-height:100vh;color:#fff;${bgCss(ac,'64px')};background-attachment:local`;
   document.getElementById('nameEl').textContent=ACC[curLogin].n;
-  document.getElementById('balPill').textContent='Баланс: 🪙 '+S.coins+' ›';
+  document.getElementById('balPill').textContent='Баланс: '+fmtC(S.coins)+' ›';
   document.getElementById('uidEl').textContent=uid(curLogin);
   const main=mainUsername();
   document.getElementById('mainUser').textContent='@'+main;
@@ -1008,25 +1021,59 @@ function renderGrid(){
   if(!keys.length){document.getElementById('grid').innerHTML='<div class="empty">Пока пусто. Открой кейс!</div>';return}
   document.getElementById('grid').innerHTML=keys.map(k=>{
     const i=ITEM[k];
-    return `<div class="gt" onclick="itemMenu('${k}')">${thumb(i)}<div class="gn">${label(i)}</div><div class="gc">×${S.inv[k]} · 🪙 ${sellVal(k)}</div></div>`;
+    return `<div class="gt" onclick="itemMenu('${k}')">${thumb(i)}<div class="gn">${label(i)}</div><div class="gc">×${S.inv[k]} · ${fmtC(sellVal(k))}</div></div>`;
   }).join('');
 }
-function pinnedList(){const out=[];Object.keys(S.cp||{}).forEach(k=>(S.cp[k]||[]).forEach(c=>{if(c.pin)out.push({k,c})}));return out}
+function findCopy(k,n){return (S.cp[k]||[]).find(x=>x.n===n)||(S.vault[k]||[]).find(x=>x.n===n)}
+function inVault(k,n){return (S.vault[k]||[]).some(x=>x.n===n)}
+function pinnedList(){
+  const out=[];
+  Object.keys(S.cp||{}).forEach(k=>(S.cp[k]||[]).forEach(c=>{if(c.pin)out.push({k,c,v:false})}));
+  Object.keys(S.vault||{}).forEach(k=>(S.vault[k]||[]).forEach(c=>{if(c.pin)out.push({k,c,v:true})}));
+  return out;
+}
 function renderPins(){
   const el=document.getElementById('pinStrip');if(!el)return;
   const p=pinnedList();
-  el.innerHTML=p.length?`<div class="sec-t">Закреплённые</div><div class="pins">${p.map(({k,c})=>`<div class="pin" onclick="itemMenu('${k}',${(S.cp[k]||[]).findIndex(x=>x.n===c.n)})">${thumb(ITEM[k],'',c)}</div>`).join('')}</div>`:'';
+  el.innerHTML=p.length?`<div class="pins">${p.map(({k,c,v})=>{const it=ITEM[k];const idx=(S.cp[k]||[]).findIndex(x=>x.n===c.n);const inner=it.img?`<img src="${PHOTOS[k]}" alt="">`:`<div class="pcu">@${it.name}</div>`;const act=v?`vaultMenu('${k}',${c.n})`:`itemMenu('${k}',${idx})`;return `<div class="pc" title="${it.name}" onclick="${act}">${inner}</div>`}).join('')}</div>`:'';
 }
 function togglePin(k,n){
-  const c=(S.cp[k]||[]).find(x=>x.n===n);if(!c)return;
+  const c=findCopy(k,n);if(!c)return;
+  const worn=S.avatar===k&&S.avCp&&S.avCp.n===n;
+  if(!c.pin&&worn)return toast('Носимый подарок нельзя закрепить');
   if(c.pin){delete c.pin;toast('Откреплён')}
   else{if(pinnedList().length>=3)return toast('Можно закрепить до 3 подарков');c.pin=true;toast('Закреплён в профиле')}
-  save();renderProfile();itemMenu(k,(S.cp[k]||[]).findIndex(x=>x.n===n));
+  save();renderProfile();
+  if(inVault(k,n))vaultMenu(k,n);
+  else itemMenu(k,(S.cp[k]||[]).findIndex(x=>x.n===n));
+}
+// storage copies can be pinned and worn without leaving the storage
+function vaultPin(k,n){togglePin(k,n)}
+function vaultWear(k,n){setAvatar(k,n)}
+function vaultMenu(k,n){
+  const c=findCopy(k,n);if(!c)return;
+  const it=ITEM[k];const worn=S.avatar===k&&S.avCp&&S.avCp.n===n;
+  const light=it.img&&BG[c.b]&&!BG[c.b].dark?'light':'';
+  openSheet(`
+    <div class="gcard ${light}" style="${it.img?bgCss(c):'background:#17212b'}">
+      ${it.img?`<div class="gimgw"><img src="${PHOTOS[k]}" alt=""></div>`:''}
+      <div class="gname">${it.img?it.name:'@'+it.name} <span>#${c.n}</span></div>
+      <div class="gcol">В хранилище${worn?' · носится':''}${c.pin?' · закреплён':''}</div>
+      <div class="gbtns">
+        <button onclick="vaultPin('${k}',${c.n})"><i>📌</i>${c.pin?'Открепить':'Закрепить'}</button>
+        ${it.img&&!worn?`<button onclick="vaultWear('${k}',${c.n})"><i>👑</i>Носить</button>`:''}
+        <button onclick="fromVault('${k}',${c.n})"><i>↩</i>Вернуть</button>
+      </div>
+    </div>
+    <div class="trs"><div class="tr"><span>Фикс-цена</span><b>${fmtC(sellVal(k,c))}</b></div></div>
+    <button class="big alt" onclick="closeSheet()">OK</button>`);
 }
 // storage: gifts sent here leave the profile, collections, craft and sale lists
 function toVault(k,n){
-  const c=takeCopy(k,n);if(!c)return;
-  delete c.pin;(S.vault[k]=S.vault[k]||[]).push(c);
+  const arr=S.cp[k]||[];const i=arr.findIndex(x=>x.n===n);if(i<0)return;
+  const c=arr.splice(i,1)[0];
+  S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];if(!arr.length)delete S.cp[k];
+  (S.vault[k]=S.vault[k]||[]).push(c);
   save();closeSheet();renderProfile();toast('Отправлено в хранилище');
 }
 function fromVault(k,n){
@@ -1037,94 +1084,83 @@ function fromVault(k,n){
 function renderVault(){
   const list=[];Object.keys(S.vault||{}).forEach(k=>(S.vault[k]||[]).forEach(c=>list.push({k,c})));
   document.getElementById('grid').innerHTML=list.length
-    ?list.map(({k,c})=>`<div class="gt">${thumb(ITEM[k],'',c)}<div class="gn">${ITEM[k].name}</div><div class="gc">#${c.n}</div><button class="sm" style="margin-top:6px;width:100%" onclick="fromVault('${k}',${c.n})">Вернуть</button></div>`).join('')
+    ?list.map(({k,c})=>`<div class="gt">${thumb(ITEM[k],'',c)}<div class="gn">${ITEM[k].name}</div><div class="gc">#${c.n}</div><div class="vb"><button class="sm" onclick="vaultPin('${k}',${c.n})">📌 Закрепить</button>${ITEM[k].img?`<button class="sm" onclick="vaultWear('${k}',${c.n})">👑 Носить</button>`:''}<button class="sm" onclick="fromVault('${k}',${c.n})">Вернуть</button></div></div>`).join('')
     :'<div class="empty">Хранилище пусто. Отправь подарок сюда из его карточки.</div>';
 }
 function renderCollections(){
   document.getElementById('grid').innerHTML=COLS.map(col=>{
-    const have=col.keys.filter(k=>S.inv[k]>0).length;
+    const have=col.keys.filter(k=>(S.seen||{})[k]).length;
     const done=have===col.keys.length;
     const claimed=!!S.claimed[col.id];
     let action;
     if(claimed)action='<div class="sub" style="text-align:center;margin-top:10px">Награда получена ✓</div>';
-    else if(done)action=`<button class="big gold" style="margin-top:10px" onclick="claimCol('${col.id}')">Забрать награду 🪙 ${col.reward}</button>`;
-    else action=`<div class="sub" style="text-align:center;margin-top:10px">Награда 🪙 ${col.reward} за полную коллекцию</div>`;
+    else if(done)action=`<button class="big gold" style="margin-top:10px" onclick="claimCol('${col.id}')">Забрать награду ${fmtC(col.reward)}</button>`;
+    else action=`<div class="sub" style="text-align:center;margin-top:10px">Награда ${fmtC(col.reward)} за полную коллекцию</div>`;
     return `<div class="cell" style="grid-column:1/-1;padding:12px;text-align:left">
       <div class="nm" style="font-size:16px">${col.name}</div>
       <div class="sub">${have} из ${col.keys.length}</div>
       <div class="bar"><i style="width:${Math.round(have/col.keys.length*100)}%"></i></div>
-      <div class="grid3" style="padding:6px 0 0;gap:6px">${col.keys.map(k=>`<div class="gt${S.inv[k]>0?'':' miss'}" onclick="colItem('${k}')">${thumb(ITEM[k])}<div class="gn">${ITEM[k].name}</div></div>`).join('')}</div>
+      <div class="grid3" style="padding:6px 0 0;gap:6px">${col.keys.map(k=>`<div class="gt${(S.seen||{})[k]?'':' miss'}" onclick="colItem('${k}')">${thumb(ITEM[k])}<div class="gn">${ITEM[k].name}</div></div>`).join('')}</div>
       ${action}</div>`;
   }).join('');
 }
-function colItem(k){if(S.inv[k]>0)itemMenu(k);else toast('Этого жундяя пока нет')}
+function colItem(k){if(S.inv[k]>0)itemMenu(k);else if((S.seen||{})[k])toast('Этого жундяя сейчас нет, он был в коллекции');else toast('Этого жундяя пока нет')}
 function claimCol(id){
   const col=COLS.find(c=>c.id===id);
   if(!col||S.claimed[id])return;
-  if(!col.keys.every(k=>S.inv[k]>0))return toast('Коллекция ещё не собрана');
+  if(!col.keys.every(k=>(S.seen||{})[k]))return toast('Коллекция ещё не собрана');
   S.coins+=col.reward;S.claimed[id]=true;save();updateBal();renderProfile();
-  toast(`Коллекция «${col.name}»: +${col.reward} 🪙`);
+  toast(`Коллекция «${col.name}»: +${usd(col.reward)}`);
 }
 
 function itemMenu(k,idx){
   const it=ITEM[k];
-  if(!it.img){
-    openSheet(`
-      <div class="gcard" style="background:linear-gradient(135deg,${RAR[it.r].c}aa,#17212b)">
-        <div class="gname" style="font-size:24px">@${it.name}</div>
-        <div class="gcol">Юзернейм · ${RAR[it.r].n}</div>
-        <div class="gbtns">
-          <button onclick="giftPick('${k}')"><i>🎁</i>Передать</button>
-          <button onclick="setMain('${k}')"><i>👑</i>Основной</button>
-          <button onclick="sellItem('${k}')"><i>🏷</i>Продать</button>
-        </div>
-      </div>
-      <div class="trs">
-        <div class="tr"><span>Владелец</span><b>@${curLogin}</b></div>
-        <div class="tr"><span>Длина</span><b>${it.name.length} букв</b></div>
-        <div class="tr"><span>Ценность</span><b>🪙 ${sellVal(k)}</b></div>
-        <div class="tr"><span>Копий у тебя</span><b>×${S.inv[k]}</b></div>
-      </div>
-      <button class="big alt" onclick="closeSheet()">OK</button>`);
-    return;
-  }
   const arr=S.cp[k]||[];
   if(!arr.length)return;
   if(idx==null)idx=arr.length-1;
   idx=((idx%arr.length)+arr.length)%arr.length;
   const c=arr[idx];
-  const col=COLS.find(x=>x.keys.includes(k));
+  const isWorn=it.img&&S.avatar===k&&S.avCp&&S.avCp.n===c.n;
+  const col=it.img?COLS.find(x=>x.keys.includes(k)):null;
   const inCraft=craftSel.some(x=>x.n===c.n);
   const nav=arr.length>1
     ?`<div class="gnav"><button onclick="itemMenu('${k}',${idx-1})">‹</button><span>${idx+1} / ${arr.length}</span><button onclick="itemMenu('${k}',${idx+1})">›</button></div>`
     :'';
+  const bgCard=it.img?bgCss(c):`background:linear-gradient(135deg,${RAR[it.r].c}aa,#17212b)`;
+  const light=it.img&&BG[c.b]&&!BG[c.b].dark?'light':'';
+  const pic=it.img?`<div class="gimgw"><img src="${PHOTOS[k]}" alt=""></div><div class="gname">${it.name} <span>#${c.n}</span></div><div class="gcol">${col?col.name:'Жундяи'}</div>`
+                 :`<div class="gname" style="font-size:24px">@${it.name}</div><div class="gcol">Юзернейм · ${RAR[it.r].n} · #${c.n}</div>`;
+  const wearBtn=it.img?`<button onclick="setAvatar('${k}',${c.n})"><i>👑</i>Носить</button>`:`<button onclick="setMain('${k}')"><i>👑</i>Основной</button>`;
+  const pinBtn=isWorn?'':`<button onclick="togglePin('${k}',${c.n})"><i>📌</i>${c.pin?'Открепить':'Закрепить'}</button>`;
+  const craftBtn=it.img?`<button class="big ${inCraft?'alt':'gold'}" style="margin:12px 0 0" onclick="addToCraft('${k}',${c.n})">${inCraft?'✕ Убрать из крафта':'⚒ Добавить в крафт · '+craftSel.length+'/4'}</button>`:'';
+  const traits=it.img
+    ?`<div class="tr"><span>Модель</span><b>${it.name} · ${(100/CATS.length).toFixed(1)}%</b></div>
+      <div class="tr"><span>Узор</span><b>${SYM[c.s].n} · ${(100/Object.keys(SYM).length).toFixed(1)}%</b></div>
+      <div class="tr"><span>Фон</span><b>${BG[c.b]?BG[c.b].n+' · '+BG[c.b].w+'%':'Без фона'}</b></div>
+      <div class="tr"><span>Толщина</span><b>${fat(k)} · ${fatTitle(fat(k))}</b></div>`
+    :`<div class="tr"><span>Длина</span><b>${it.name.length} букв</b></div>`;
   openSheet(`
-    <div class="gcard ${BG[c.b]&&!BG[c.b].dark?'light':''}" style="${bgCss(c)}">
-      <div class="gimgw"><img src="${PHOTOS[k]}" alt=""></div>
-      <div class="gname">${it.name} <span>#${c.n}</span></div>
-      <div class="gcol">${col?col.name:'Жундяи'}</div>
+    <div class="gcard ${light}" style="${bgCard}">
+      ${pic}
       ${nav}
       <div class="gbtns">
         <button onclick="giftPick('${k}',${c.n})"><i>🎁</i>Передать</button>
-        <button onclick="setAvatar('${k}',${c.n})"><i>👑</i>Носить</button>
+        ${wearBtn}
         <button onclick="sellItem('${k}',${c.n})"><i>🏷</i>Продать</button>
       </div>
       <div class="gbtns" style="margin-top:10px">
-        <button onclick="togglePin('${k}',${c.n})"><i>📌</i>${c.pin?'Открепить':'Закрепить'}</button>
+        ${pinBtn}
         <button onclick="toVault('${k}',${c.n})"><i>📦</i>В хранилище</button>
       </div>
-      <button class="big ${inCraft?'alt':'gold'}" style="margin:12px 0 0" onclick="addToCraft('${k}',${c.n})">${inCraft?'✕ Убрать из крафта':'⚒ Добавить в крафт · '+craftSel.length+'/4'}</button>
+      ${craftBtn}
     </div>
     <div class="trs">
       <div class="tr"><span>Владелец</span><b>@${curLogin}</b></div>
-      <div class="tr"><span>Модель</span><b>${it.name} · ${(100/CATS.length).toFixed(1)}%</b></div>
-      <div class="tr"><span>Узор</span><b>${SYM[c.s].n} · ${(100/Object.keys(SYM).length).toFixed(1)}%</b></div>
-      <div class="tr"><span>Фон</span><b>${BG[c.b].n} · ${BG[c.b].w}%</b></div>
-      <div class="tr"><span>Толщина</span><b>${fat(k)} · ${fatTitle(fat(k))}</b></div>
-      <div class="tr"><span>Ценность</span><b>🪙 ${sellVal(k,c)}</b></div>
+      ${traits}
+      <div class="tr"><span>Фикс-цена</span><b>${fmtC(sellVal(k,c))}</b></div>
       <div class="tr"><span>Копий у тебя</span><b>×${S.inv[k]}</b></div>
     </div>
-    <button class="big green" onclick="feed('${k}')">Откорм 🪙 ${feedCost(k)}</button>
+    ${it.img?`<button class="big green" onclick="feed('${k}')">Откорм ${fmtC(feedCost(k))}</button>`:''}
     <button class="big alt" onclick="closeSheet()">OK</button>`);
 }
 // ---------- crafting (1..4 gifts, chance 22% per gift) ----------
@@ -1297,7 +1333,7 @@ function pickPhoto(){
     <div class="grid3" style="padding:0">${cats.map(k=>`<div class="gt" onclick="setAvatar('${k}')">${thumb(ITEM[k])}<div class="gn">${ITEM[k].name}</div></div>`).join('')}</div>
     <div style="height:10px"></div><button class="big alt" onclick="closeSheet()">Закрыть</button>`);
 }
-function setAvatar(k,n){S.avatar=k;S.avCp=((S.cp[k]||[]).find(x=>x.n===n))||copyOf(k);save();closeSheet();renderProfile();toast('Фото обновлено')}
+function setAvatar(k,n){S.avatar=k;const wc=findCopy(k,n);S.avCp=wc||copyOf(k);if(wc)delete wc.pin;save();closeSheet();renderProfile();toast('Фото обновлено')}
 function settings(){
   openSheet(`<h3>Настройки</h3>
     <div class="l" style="margin-bottom:12px" onclick="adminTap()">Аккаунт: @${curLogin}</div>
@@ -1327,7 +1363,7 @@ function redeemPromo(){
   if(S.promoUsed[code])return toast('Ты уже использовал этот промокод');
   if(p.max>0&&p.used>=p.max)return toast('Промокод закончился');
   const got=[];
-  if(p.coins>0){S.coins+=p.coins;got.push('+'+p.coins+' 🪙')}
+  if(p.coins>0){S.coins+=p.coins;got.push('+'+usd(p.coins))}
   if(p.item&&ITEM[p.item]){addCopy(S,p.item,rollCopy());S.last=p.item;got.push(label(ITEM[p.item]))}
   S.promoUsed[code]=true;p.used++;
   savePromos(P);save();updateBal();inp.value='';
@@ -1349,10 +1385,10 @@ function itemOptions(){
 function adminPromos(){
   if(!isAdmin())return toast('Нет доступа');
   const P=loadPromos();
-  const rows=Object.keys(P).sort().map(c=>{const p=P[c];const it=p.item&&ITEM[p.item]?' · '+label(ITEM[p.item]):'';return `<div class="row"><div class="meta"><div class="nm">${c}</div><div class="sub">${p.coins>0?'+'+p.coins+' 🪙':''}${it} · активаций ${p.used}${p.max?' из '+p.max:' (без лимита)'}</div></div><button class="sm" onclick="delPromo('${c}')">Удалить</button></div>`}).join('');
+  const rows=Object.keys(P).sort().map(c=>{const p=P[c];const it=p.item&&ITEM[p.item]?' · '+label(ITEM[p.item]):'';return `<div class="row"><div class="meta"><div class="nm">${c}</div><div class="sub">${p.coins>0?'+'+usd(p.coins):''}${it} · активаций ${p.used}${p.max?' из '+p.max:' (без лимита)'}</div></div><button class="sm" onclick="delPromo('${c}')">Удалить</button></div>`}).join('');
   openSheet(`<h3>🎟 Промокоды</h3>
     <input id="pCode" placeholder="Код (латиница и цифры)" maxlength="20" autocomplete="off">
-    <input id="pCoins" type="number" inputmode="numeric" placeholder="Монеты (можно 0, если выдаёшь предмет)">
+    <input id="pCoins" type="number" inputmode="numeric" placeholder="Сумма в $ (можно 0, если выдаёшь предмет)">
     <select id="pItem"><option value="">Без предмета</option>${itemOptions()}</select>
     <input id="pMax" type="number" inputmode="numeric" placeholder="Лимит активаций (0 = без лимита)">
     <button class="big gold" onclick="createPromo()">Создать промокод</button>
@@ -1414,13 +1450,13 @@ function adminGiveDo(){
 function createPromo(){
   if(!isAdmin())return toast('Нет доступа');
   const code=document.getElementById('pCode').value.trim().toUpperCase();
-  const coins=Math.floor(Number(document.getElementById('pCoins').value||0));
+  const coins=Math.floor(Number(document.getElementById('pCoins').value||0)*RATE);
   const max=Math.floor(Number(document.getElementById('pMax').value||0));
   const item=document.getElementById('pItem').value;
   if(!/^[A-Z0-9_]{3,20}$/.test(code))return toast('Код: 3–20 латинских букв и цифр');
   if(item&&!ITEM[item])return toast('Предмет не найден');
-  if(!(coins>=0&&coins<=1000000))return toast('Монеты: от 0 до 1 000 000');
-  if(!item&&coins<1)return toast('Укажи монеты или выбери предмет');
+  if(!(coins>=0&&coins<=1000000))return toast('Сумма: от $0 до $200 000');
+  if(!item&&coins<1)return toast('Укажи сумму или выбери предмет');
   if(!(max>=0))return toast('Лимит не может быть отрицательным');
   const P=loadPromos();
   if(P[code])return toast('Такой код уже есть');
@@ -1497,7 +1533,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=',
 })();
 
 window.__back=function(){const sh=document.getElementById('sheet');if(sh.classList.contains('on')){closeSheet();return true}const cv=document.getElementById('chatView');if(cv.style.display==='flex'){closeChat();return true}if(!document.getElementById('p-cases').classList.contains('on')&&curLogin){showPage('cases');return true}return false};
-Object.assign(window,{togglePin,toVault,fromVault,addToCraft,adminGive,adminGiveDo,adminGiveFill,adminGiveType,adminPromos,adminCheck,adminLoginSheet,adminSheet,adminTap,authGo,authTab,changeNick,chatGiftPick,claimCol,closeChat,closeSheet,colItem,craftClear,createPromo,dailyBonus,delPromo,doCraft,exportAcc,feed,freeCoins,giftFind,giftPick,giveTo,importFile,itemMenu,logout,openChat,openMulti,pickEdit,pickPhoto,pickUsername,redeemPromo,renderChats,saveNick,sellItem,sellMulti,sendText,setAvatar,setMain,setTab,settings,showCase,showPage,skipOpen,toggleCraft});
+Object.assign(window,{togglePin,toVault,fromVault,vaultPin,vaultWear,vaultMenu,addToCraft,adminGive,adminGiveDo,adminGiveFill,adminGiveType,adminPromos,adminCheck,adminLoginSheet,adminSheet,adminTap,authGo,authTab,changeNick,chatGiftPick,claimCol,closeChat,closeSheet,colItem,craftClear,createPromo,dailyBonus,delPromo,doCraft,exportAcc,feed,freeCoins,giftFind,giftPick,giveTo,importFile,itemMenu,logout,openChat,openMulti,pickEdit,pickPhoto,pickUsername,redeemPromo,renderChats,saveNick,sellItem,sellMulti,sendText,setAvatar,setMain,setTab,settings,showCase,showPage,skipOpen,toggleCraft});
 })();
 </script>
 </body>
