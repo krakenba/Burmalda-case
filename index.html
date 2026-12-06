@@ -1211,34 +1211,61 @@ function lastMsg(c){
   if(m.t==='g')return '🎁 '+(ITEM[m.v]?label(ITEM[m.v]):'подарок');
   return m.v;
 }
-function rowFor(login,extra){
-  const nick=ACC[login]?ACC[login].n:login+' (удалён)';
-  return `<div class="row chatrow" onclick="openChat('${login}')"><div class="th round"><img src="${avatarOf(login)}" alt=""></div><div class="meta"><div class="nm">${nick}</div>${extra}</div></div>`;
+function rowFor(login,extra,nick){
+  const n=nick||(ACC[login]?ACC[login].n:login);
+  return `<div class="row chatrow" onclick="openChat('${login}')"><div class="th round"><img src="${avatarOf(login)}" alt=""></div><div class="meta"><div class="nm">${escapeHtml(n)}</div>${extra}</div></div>`;
 }
-function renderChats(){
+// ---- облако: чаты и поиск через функции Supabase ----
+const SRV_NICK={};
+async function zhRpc(name,args){
+  if(!CS)return{err:'Облако не подключено: Настройки → ☁️ Подключить облако'};
+  const t=await csToken();
+  if(!t)return{err:'Сессия облака истекла, войди снова'};
+  const r=await sbReq('/rest/v1/rpc/'+name,{method:'POST',token:t,body:args||{}});
+  if(r.ok)return{data:Array.isArray(r.data)?r.data:(r.data||[])};
+  return{err:errMsg(r)};
+}
+async function srvSearch(q){
+  const r=await zhRpc('zh_search',{p_q:q});
+  if(!r.err)r.data.forEach(u=>SRV_NICK[u.login]=u.nick);
+  return r;
+}
+async function renderChats(){
   if(!curLogin)return;
-  const q=document.getElementById('chatSearch').value;
+  const q=document.getElementById('chatSearch').value.trim();
   const list=document.getElementById('chatList');
-  if(q.trim()){
-    const res=findAccounts(q);
-    list.innerHTML=res.length
-      ? res.map(l=>rowFor(l,`<div class="sub">@${l}</div>`)).join('')
+  if(q){
+    const r=await srvSearch(q);
+    if(r.err){list.innerHTML=`<div class="empty2">${escapeHtml(r.err)}</div>`;return}
+    list.innerHTML=r.data.length
+      ? r.data.map(u=>rowFor(u.login,`<div class="sub">@${u.login}</div>`,u.nick)).join('')
       : '<div class="empty2">Никого не нашли по этому юзернейму</div>';
     return;
   }
-  const keys=Object.keys(CHATS).filter(k=>k.split('|').includes(curLogin));
-  keys.sort((a,b)=>((CHATS[b].m.slice(-1)[0]||{ts:0}).ts)-((CHATS[a].m.slice(-1)[0]||{ts:0}).ts));
-  list.innerHTML=keys.length
-    ? keys.map(k=>{const o=otherOf(k);return rowFor(o,`<div class="pv">${lastMsg(CHATS[k])}</div>`)}).join('')
+  const r=await zhRpc('zh_chats',{});
+  if(r.err){list.innerHTML=`<div class="empty2">${escapeHtml(r.err)}</div>`;return}
+  r.data.forEach(c=>SRV_NICK[c.login]=c.nick);
+  list.innerHTML=r.data.length
+    ? r.data.map(c=>rowFor(c.login,`<div class="pv">${escapeHtml(c.last_body||'')}</div>`,c.nick)).join('')
     : '<div class="empty2">Чатов пока нет.<br>Найди человека по юзернейму через поиск выше.</div>';
 }
-function openChat(login){
-  if(!ACC[login]&&!CHATS[chatKey(curLogin,login)])return;
-  getChat(login);saveChats();
+async function openChat(login){
   chatWith=login;
   document.getElementById('chatView').style.display='flex';
   document.getElementById('chatSearch').value='';
   renderChat();
+  await loadThread();
+}
+async function loadThread(){
+  if(!chatWith)return;
+  const peer=chatWith;
+  const r=await zhRpc('zh_thread',{p_peer:peer,p_limit:100});
+  if(!r.err){
+    const k=chatKey(curLogin,peer);
+    CHATS[k]={m:r.data.slice().reverse().map(x=>({f:x.mine?curLogin:peer,t:'x',v:x.body,ts:Date.parse(x.created_at)}))};
+    saveChats();
+  }else{toast(r.err)}
+  if(chatWith===peer)renderChat();
 }
 // read another account's data (same browser): values use that account's own fat and backdrops
 function withData(login,fn){
@@ -1292,7 +1319,7 @@ function renderChat(){
   if(!chatWith)return;
   const c=CHATS[chatKey(curLogin,chatWith)]||{m:[]};
   document.getElementById('chAv').innerHTML=`<img src="${avatarOf(chatWith)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
-  document.getElementById('chName').textContent=ACC[chatWith]?ACC[chatWith].n:chatWith+' (удалён)';
+  document.getElementById('chName').textContent=(ACC[chatWith]?ACC[chatWith].n:SRV_NICK[chatWith])||chatWith;
   document.getElementById('chSub').textContent='@'+chatWith;
   const msgs=document.getElementById('msgs');
   if(!c.m.length){msgs.innerHTML='<div class="empty2">Напиши первое сообщение или отправь подарок 🎁</div>';return}
@@ -1308,12 +1335,13 @@ function renderChat(){
   msgs.scrollTop=msgs.scrollHeight;
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function sendText(){
+async function sendText(){
   const inp=document.getElementById('msgIn');
   const v=inp.value.trim();if(!v||!chatWith)return;
-  const c=getChat(chatWith);
-  c.m.push({f:curLogin,t:'x',v,ts:Date.now()});
-  saveChats();inp.value='';renderChat();
+  inp.value='';
+  const r=await zhRpc('zh_send',{p_to:chatWith,p_text:v});
+  if(r.err){toast(r.err);inp.value=v;return}
+  await loadThread();
 }
 function giveTo(k,to){
   if(CS)return toast('Передача подарков другим игрокам включится на этапе 2');
